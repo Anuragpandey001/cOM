@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>⚠️</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #1a0000;
+            font-family: Impact, Arial Black, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        body.flash {
+            animation: flashbg .4s infinite;
+        }
+
+        @keyframes flashbg {
+            0% {
+                background: #2a0000;
+            }
+
+            25% {
+                background: #1a0000;
+            }
+
+            50% {
+                background: #330000;
+            }
+
+            75% {
+                background: #200000;
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translate(0, 0)
+            }
+
+            25% {
+                transform: translate(-6px, 6px)
+            }
+
+            50% {
+                transform: translate(6px, -6px)
+            }
+
+            75% {
+                transform: translate(-6px, -6px)
+            }
+
+            100% {
+                transform: translate(6px, 6px)
+            }
+        }
+
+        body.shake {
+            animation: shake .25s;
+        }
+
+        .popup {
+            position: fixed;
+            background: #111;
+            border: 3px solid red;
+            color: white;
+            width: 320px;
+            box-shadow: 0 0 30px red;
+            z-index: 999;
+        }
+
+        .titlebar {
+            background: linear-gradient(90deg, #900, #f00);
+            padding: 6px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .content {
+            padding: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .buttons {
+            margin-top: 10px;
+        }
+
+        .buttons button {
+            background: red;
+            border: none;
+            color: white;
+            padding: 5px 12px;
+            margin: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .progress {
+            height: 3px;
+            background: red;
+            animation: progress 1s linear forwards;
+        }
+
+        @keyframes progress {
+            from {
+                width: 100%
+            }
+
+            to {
+                width: 0
+            }
+        }
+
+        #counter {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff6600;
+            font-family: monospace;
+            font-size: 13px;
+            z-index: 10000;
+        }
+
+        #scan {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: black;
+            color: #00ff00;
+            font-family: monospace;
+            border: 2px solid red;
+            padding: 15px;
+            width: 260px;
+            z-index: 10000;
+        }
+    </style>
+</head>
+
+<body class="flash">
+
+    <div id="counter" style="opacity: 0;">POPUPS: 0</div>
+
+    <div id="scan">
+        <div>Scanning system...</div>
+        <div id="scanProgress">0%</div>
+    </div>
+
+    <script>
+
+        let count = 0;
+        let audioCtx = null;
+
+        function getCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        function playSound() {
+
+            const ctx = getCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(400, ctx.currentTime);
+
+            gain.gain.setValueAtTime(.5, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6);
+
+            osc.start();
+            osc.stop(ctx.currentTime + .6);
+
+        }
+
+        function unlockAudio() {
+
+            try {
+                getCtx().resume();
+            } catch (e) { }
+
+        }
+
+        document.addEventListener("mousemove", unlockAudio, { once: true });
+
+        const messages = [
+            "CRITICAL SYSTEM ERROR",
+            "99,000 VIRUSES DETECTED",
+            "SYSTEM32 CORRUPTED",
+            "SECURITY BREACH DETECTED",
+            "UNAUTHORIZED ACCESS",
+            "AI CONTROL ENABLED",
+            "FILES ARE BEING DELETED",
+            "DATA BREACH DETECTED"
+        ];
+
+        function rand(a, b) {
+            return Math.floor(Math.random() * (b - a)) + a;
+        }
+
+        function spawnPopup() {
+
+            count++;
+
+            document.getElementById("counter").innerText = "POPUPS: " + count;
+
+            document.body.classList.add("shake");
+
+            setTimeout(() => {
+                document.body.classList.remove("shake");
+            }, 200);
+
+            const div = document.createElement("div");
+
+            div.className = "popup";
+
+            const w = rand(0, window.innerWidth - 320);
+            const h = rand(0, window.innerHeight - 200);
+
+            div.style.left = w + "px";
+            div.style.top = h + "px";
+
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+
+            div.innerHTML = `
+
+<div class="titlebar">
+<span>⚠ SYSTEM WARNING</span>
+
+</div>
+
+<div class="content">
+
+<div style="font-size:38px">⚠</div>
+
+<div>${msg}</div>
+
+
+
+</div>
+
+<div class="progress"></div>
+
+`;
+
+            document.body.appendChild(div);
+
+            playSound();
+
+        }
+
+        function startPopups() {
+
+            spawnPopup();
+
+            setInterval(() => {
+                spawnPopup();
+            }, 1000);
+
+        }
+
+        function startScan() {
+
+            let p = 0;
+
+            setInterval(() => {
+
+                p += Math.floor(Math.random() * 6) + 2;
+
+                if (p > 100) p = 100;
+
+                document.getElementById("scanProgress").innerText = p + "%";
+
+                if (p == 100) {
+                    document.getElementById("scanProgress").innerText = "VIRUS DETECTED!";
+                }
+
+            }, 400);
+
+        }
+
+        window.onload = () => {
+
+            startPopups();
+
+            startScan();
+
+
+
+        };
+
+        document.addEventListener("contextmenu", e => e.preventDefault());
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "F12" || e.key === "Escape") e.preventDefault();
+        });
+
+    </script>
+
+</body>
+
+</html>

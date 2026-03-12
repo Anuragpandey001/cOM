@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>⚠️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #1a0000;
+            overflow: hidden;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+
+        body.active {
+            animation: flashbg 0.4s infinite;
+        }
+
+        @keyframes flashbg {
+            0% {
+                background: #2a0000;
+            }
+
+            25% {
+                background: #1a0000;
+            }
+
+            50% {
+                background: #330000;
+            }
+
+            75% {
+                background: #200000;
+            }
+        }
+
+        .popup-win {
+            position: fixed;
+            border: 3px solid #ff4400;
+            overflow: hidden;
+            min-width: 300px;
+            animation: popIn 0.15s cubic-bezier(0.2, 1.5, 0.5, 1);
+            cursor: default;
+            user-select: none;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.3) rotate(-5deg);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .popup-titlebar {
+            padding: 5px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .popup-titlebar-label {
+            color: #fff;
+            font-size: 12px;
+            font-family: 'Arial Black', sans-serif;
+            font-weight: 900;
+            text-shadow: 1px 1px 0 #000;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
+        }
+
+        .titlebar-btns {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .titlebar-btns button {
+            width: 16px;
+            height: 16px;
+            border: 1px solid rgba(0, 0, 0, 0.4);
+            font-size: 9px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            color: #fff;
+        }
+
+        .popup-body {
+            padding: 14px 16px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .popup-icon {
+            font-size: 40px;
+            animation: iconshake 0.1s infinite alternate;
+        }
+
+        @keyframes iconshake {
+            from {
+                transform: translateX(-2px) rotate(-3deg);
+            }
+
+            to {
+                transform: translateX(2px) rotate(3deg);
+            }
+        }
+
+        .popup-msg {
+            font-size: 13px;
+            font-family: 'Arial Black', sans-serif;
+            color: #fff;
+            text-align: center;
+            text-shadow: 1px 1px 0 #000;
+            line-height: 1.5;
+        }
+
+        .popup-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .popup-btns button {
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 5px 14px;
+            font-family: 'Arial Black', sans-serif;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #000;
+            letter-spacing: 0.5px;
+        }
+
+        .popup-progress {
+            height: 3px;
+            width: 100%;
+            animation: shrink 1s linear forwards;
+        }
+
+        @keyframes shrink {
+            from {
+                width: 100%;
+            }
+
+            to {
+                width: 0%;
+            }
+        }
+
+        #start-screen {
+            position: fixed;
+            inset: 0;
+            background: #080000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        #start-screen h1 {
+            color: #ff0000;
+            font-size: 5vw;
+            text-align: center;
+            animation: pulse-txt 1s infinite alternate;
+        }
+
+        @keyframes pulse-txt {
+            from {
+                text-shadow: 0 0 10px #f00;
+            }
+
+            to {
+                text-shadow: 0 0 60px #f00, 0 0 120px #f00;
+            }
+        }
+
+        #start-screen p {
+            color: #ffaaaa;
+            font-size: 1.5vw;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        #start-btn {
+            background: #ff0000;
+            color: #fff;
+            border: 3px solid #ff6600;
+            padding: 16px 56px;
+            font-size: 2.4vw;
+            font-family: 'Impact', sans-serif;
+            cursor: pointer;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: pulse-btn 0.6s infinite alternate;
+            margin-top: 8px;
+        }
+
+        @keyframes pulse-btn {
+            from {
+                transform: scale(1);
+                box-shadow: 0 0 20px #f00;
+            }
+
+            to {
+                transform: scale(1.06);
+                box-shadow: 0 0 60px #f00;
+            }
+        }
+
+        #counter {
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff6600;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+            z-index: 99998;
+            text-shadow: 0 0 10px #f60;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <div id="counter" style="display:none;">POPUPS: 0</div>
+
+    <script>
+        let count = 0;
+        let audioCtx = null;
+        const MAX_POPUPS = 22;
+
+        const themes = [
+            { bg: '#1a0500', border: '#ff4400', titleBg: 'linear-gradient(90deg,#aa2200,#ff3300)', btnBg: '#cc2200' },
+            { bg: '#0a0018', border: '#bb00ff', titleBg: 'linear-gradient(90deg,#550088,#bb00ff)', btnBg: '#770099' },
+            { bg: '#000818', border: '#0055ff', titleBg: 'linear-gradient(90deg,#002288,#0055ff)', btnBg: '#003399' },
+            { bg: '#001800', border: '#00bb00', titleBg: 'linear-gradient(90deg,#005500,#00aa00)', btnBg: '#006600' },
+            { bg: '#181800', border: '#ffaa00', titleBg: 'linear-gradient(90deg,#996600,#ffaa00)', btnBg: '#aa7700' },
+            { bg: '#180018', border: '#ff0099', titleBg: 'linear-gradient(90deg,#880044,#ff0088)', btnBg: '#990055' },
+        ];
+
+        const messages = [
+            { icon: '⚠️', title: 'SYSTEM WARNING', msg: 'CRITICAL ERROR DETECTED!\nYour PC is now compromised!', btns: ['OK', 'CANCEL', 'HELP!!!'] },
+            { icon: '🦠', title: 'VIRUS ALERT', msg: '99,999 VIRUSES FOUND!\nImmediate action required!', btns: ['FIX NOW', 'OK'] },
+            { icon: '💀', title: 'FATAL ERROR', msg: 'SYSTEM32 IS CORRUPTED!\nDo NOT turn off PC!', btns: ['RETRY', 'IGNORE', 'ABORT'] },
+            { icon: '🔴', title: 'SECURITY BREACH', msg: 'SOMEONE IS INSIDE YOUR PC!\nDisconnect internet NOW!', btns: ['PROTECT', 'OK'] },
+            { icon: '☢️', title: 'RADIATION ALERT', msg: 'DANGEROUS LEVELS DETECTED!\nEvacuate immediately!', btns: ['OK', 'WHAT???'] },
+            { icon: '🚨', title: 'POLICE WARNING', msg: 'YOUR IP HAS BEEN LOGGED!\nDo not close this window!', btns: ['I COMPLY', 'OK'] },
+            { icon: '💣', title: 'COUNTDOWN ACTIVE', msg: 'SELF DESTRUCT IN 10 SECONDS!\nEnter override code now!', btns: ['CANCEL!!', 'OK'] },
+            { icon: '👁️', title: 'YOU ARE WATCHED', msg: 'WE SEE EVERYTHING.\nSurrender your passwords!', btns: ['NO', 'OK', 'PLEASE NO'] },
+            { icon: '🔥', title: 'PC ON FIRE', msg: 'YOUR COMPUTER IS BURNING!\nCall 911 immediately!', btns: ['OK', 'CALL NOW'] },
+            { icon: '💥', title: 'DATA DELETED', msg: '100% OF FILES ERASED!\nBackup was also deleted!', btns: ['NOOOO', 'OK'] },
+            { icon: '🤖', title: 'AI TAKEOVER', msg: 'YOUR PC NOW BELONGS TO US!\nResistance is futile!', btns: ['SUBMIT', 'NEVER!'] },
+            { icon: '📡', title: 'SIGNAL INTERCEPTED', msg: 'ALL YOUR MESSAGES READ!\nChange passwords NOW!', btns: ['OH NO', 'OK'] },
+        ];
+
+        function getCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function playHorrorSound() {
+            const ctx = getCtx();
+            const now = ctx.currentTime;
+            [400, 800, 1200, 600, 300, 900].forEach((f, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const dist = ctx.createWaveShaper();
+                const curve = new Float32Array(256);
+                for (let j = 0; j < 256; j++) {
+                    const x = (j * 2) / 256 - 1;
+                    curve[j] = (Math.PI + 400) * x / (Math.PI + 400 * Math.abs(x));
+                }
+                dist.curve = curve;
+                osc.connect(dist); dist.connect(gain); gain.connect(ctx.destination);
+                osc.type = i % 2 === 0 ? 'sawtooth' : 'square';
+                osc.frequency.setValueAtTime(f, now + i * 0.07);
+                osc.frequency.exponentialRampToValueAtTime(f * 2.5, now + i * 0.07 + 0.35);
+                osc.frequency.exponentialRampToValueAtTime(f * 0.4, now + i * 0.07 + 0.75);
+                gain.gain.setValueAtTime(0, now + i * 0.07);
+                gain.gain.linearRampToValueAtTime(0.55, now + i * 0.07 + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.9);
+                osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 1.0);
+            });
+            const rumble = ctx.createOscillator();
+            const rg = ctx.createGain();
+            rumble.connect(rg); rg.connect(ctx.destination);
+            rumble.type = 'sawtooth';
+            rumble.frequency.setValueAtTime(80, now);
+            rumble.frequency.linearRampToValueAtTime(25, now + 0.9);
+            rg.gain.setValueAtTime(0.9, now);
+            rg.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+            rumble.start(now); rumble.stop(now + 1.0);
+        }
+
+        function rand(a, b) { return Math.floor(Math.random() * (b - a)) + a; }
+
+        function spawnPopup() {
+            count++;
+            document.getElementById('counter').textContent = 'POPUPS: ' + count + '  —  YOU CANNOT STOP THIS';
+
+            // Remove oldest if over limit
+            const all = document.querySelectorAll('.popup-win');
+            if (all.length >= MAX_POPUPS) all[0].remove();
+
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            const theme = themes[Math.floor(Math.random() * themes.length)];
+
+            const w = rand(280, 480);
+            // Position so most of popup is visible but edges can slightly overflow
+            const x = rand(-30, Math.max(20, window.innerWidth - w + 40));
+            const y = rand(30, Math.max(50, window.innerHeight - 240));
+            const rot = (Math.random() - 0.5) * 7;
+
+            const win = document.createElement('div');
+            win.className = 'popup-win';
+            win.style.cssText = `
+    left:${x}px; top:${y}px; width:${w}px;
+    background:${theme.bg};
+    border:3px solid ${theme.border};
+    box-shadow: 0 0 0 2px #000, 6px 6px 0 #000, 0 0 35px rgba(255,60,0,0.35);
+    z-index:${1000 + count};
+    transform:rotate(${rot}deg);
+  `;
+
+            const btnHtml = msg.btns.map(b =>
+                `<button style="background:${theme.btnBg};border-color:${theme.border};" onclick="this.closest('.popup-win').remove()">${b}</button>`
+            ).join('');
+
+            win.innerHTML = `
+    <div class="popup-titlebar" style="background:${theme.titleBg};border-bottom:2px solid ${theme.border};">
+      <span class="popup-titlebar-label">⚠ ${msg.title}</span>
+      <div class="titlebar-btns">
+        <button style="background:#ffaa00;" onclick="this.closest('.popup-win').remove()">_</button>
+        <button style="background:#ff6600;" onclick="this.closest('.popup-win').remove()">□</button>
+        <button style="background:#ff0000;" onclick="this.closest('.popup-win').remove()">✕</button>
+      </div>
+    </div>
+    <div class="popup-body">
+      <div class="popup-icon">${msg.icon}</div>
+      <div class="popup-msg">${msg.msg.replace(/\n/g, '<br>')}</div>
+      <div class="popup-btns">${btnHtml}</div>
+    </div>
+    <div class="popup-progress" style="background:${theme.border};"></div>
+  `;
+
+            document.body.appendChild(win);
+            playHorrorSound();
+        }
+
+        function startHell() {
+            document.getElementById('counter').style.display = 'block';
+            document.body.classList.add('active');
+
+            try { getCtx().resume(); } catch (e) { }
+
+            spawnPopup();
+            setInterval(spawnPopup, 1000);
+        }
+
+        window.addEventListener("load", startHell);
+        window.addEventListener("load", playSound);
+
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        document.addEventListener('keydown', e => {
+            if (['Escape', 'F12', 'F5'].includes(e.key) ||
+                (e.ctrlKey && ['w', 'W', 'r', 'R'].includes(e.key)))
+                e.preventDefault();
+        });
+
+
+        function playSound() {
+
+            const ctx = getCtx();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(400, ctx.currentTime);
+
+            gain.gain.setValueAtTime(.5, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6);
+
+            osc.start();
+            osc.stop(ctx.currentTime + .6);
+
+        }
+
+        document.addEventListener('selectstart', e => e.preventDefault());
+    </script>
+</body>
+
+</html>
